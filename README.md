@@ -2,8 +2,11 @@
 
 版本 1.0.0（2026-12-05）
 
+[请先做好固件备份](Trackpoint Keyboard II (KC-1957)/Firmware_Dump&Restore.md)
 
 ![](app.jpg)
+
+
 
 
 ---
