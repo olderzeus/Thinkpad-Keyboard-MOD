@@ -3,7 +3,8 @@
 版本 1.0.0（2026-12-05）
 
 
-![]("Trackpoint Keyboard II (KC-1957)/1957.jpg")
+![](app.jpg)
+
 
 ---
 
