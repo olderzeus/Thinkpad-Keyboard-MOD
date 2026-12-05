@@ -1,0 +1,10 @@
+{
+  "schema": "kc1957.profile/1",
+  "name": "default",
+  "board_ref": "KC1957.json",
+  "remap": {
+    "layer0": {},
+    "fn_hotkey": {}
+  },
+  "ble_name": "TrackPoint Keyboard II"
+}

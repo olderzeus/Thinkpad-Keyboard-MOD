@@ -1,0 +1,50 @@
+"""阶段 3 Fn 层 cave 机器码模板 —— 由 tools/gen_stage3_caves.py 自动生成，勿手改。
+
+构建环境：C:\\Python314\\python.exe + keystone/capstone。
+复刻 M2（tools/build_cave.py）的 BLE/2.4G 两段 cave 源码，仅把目标表地址
+从 0x4AAA0/0x4AB20/0x4ABA0 改指 0x4AC00（键码表）/0x4AC80（mods 位图）。
+BLE cave 另内联「原厂多媒体」标记解码；HOOK-3 = BT mods（按键码索引 0x4AD00）；
+HOOK-4 = 2.4G 取码处的原厂多媒体标记解码（挂 0x41282）。
+BLEMED = BLE 播放控制标记 → D 码（挂 0x1EADC）；
+WRITER = BLE DD → Consumer 0xCD（挂 0x2A440）；
+G24KEEP = 2.4G 状态机保留 A2..A6（挂 0x41520）。
+MEDIA = 第一层媒体直出（BLE cave 在 0xF0–0xFB 时 b 进入 @0x4AE00）：
+        写 0x20002104 = Consumer usage 低字节 + 0x20001D93 = 1，
+        由原厂 0x2A3EC writer 在无普通键时直出 report 5；
+        Fn 层与无映射槽仍回退「减 0xB6 解成 0x3A–0x45」。
+媒体解码均无条件执行（layer0 / Fn 层都可能带标记；原厂表 0x00–0xE7 不含标记）。
+经 capstone 反汇编核对字面量池地址与 bx lr 收尾。
+"""
+
+FN_STATE = 0x20001E0F          # 0x20001E0F（Fn 状态字节，1=按下）
+MARKER_MIN = 0xF0         # 固件 Fn 层多媒体私有标记下界
+MARKER_MAX = 0xFB         # 上界（0xF0..0xFB = 原厂 Fn+F1..F12）
+DECODE_DELTA = 0xB6      # marker - delta = F 键码 0x3A..0x45
+CONSUMER_MARKER_MIN = 0xE8  # 播放控制标记下界（0xE8）
+CONSUMER_MARKER_MAX = 0xEC  # 上界（0xEC）
+G24_DECODE_DELTA = 0x46   # marker - delta = 2.4G 槽码 A2..A6
+FN_LAYER = 0x4AC00           # 256 B 块基址：+0x00 键码表 / +0x80 mods 位图
+FN_MODS = 0x4AC80            # = FN_LAYER + 0x80（2.4G 按矩阵 idx）
+FN_MODS_BY_KEY = 0x4AD00      # BLE mods 表（256B，按键码索引，HOOK-3 用）
+TBL_A = 0x20002E94               # 0x23AC6 RAM 表：TBL_A[r0]=键码，r0=按下键序号
+BLE_TABLE = 0x2CBF0
+G24_TABLE = 0x4A6FA
+
+CAVES = {'BLE': 305664, 'G24': 305728, 'HOOK3': 305920, 'HOOK4': 305984, 'BLEMED': 306048, 'WRITER': 306112, 'G24KEEP': 306144, 'MEDIA': 306688}
+SITES = {'BLE1': 124414, 'BLE2': 124668, 'BLE3': 126288, 'G24': 266870, 'HOOK3': 146118, 'HOOK4': 266882, 'BLEMED': 125660, 'WRITER': 173120, 'G24KEEP': 267552}
+SITE_SIZE = {'BLE1': 4, 'BLE2': 4, 'BLE3': 4, 'G24': 4, 'HOOK3': 4, 'HOOK4': 4, 'BLEMED': 4, 'WRITER': 4, 'G24KEEP': 4}
+SITE_ORIG = {124414: 'a949085c', 124668: '6949085c', 126288: 'fd49085c', 266870: 'dff83483', 146118: '374b1b5c', 266882: '18f80ca0', 125660: '82480078', 173120: '48480078', 267552: '019300e0'}
+
+CAVE_BLE_HEX = '08b441f60f63c2f200031b7823b14af60041c0f2040103e04cf6f031c0f20201085c40f2e803b0eb030f03d3b0f1fb0f00d8e5e108bc7047'
+CAVE_G24_HEX = '8bb441f60f63c2f200031b78ebb102ebc40c4af68041c0f2040111f80c307bb113f0010f08d005f10101102904d200f1e00104af7955013501305b080828efd34af68047c0f2040703e04af27a77c0f20407b8468bbc7047'
+CAVE_HOOK3_HEX = '14b442f69462c2f20002135c4af60052c0f20402d25c4ab141f60f64c2f2000424781cb10c7844ea02040c7014bc7047'
+CAVE_HOOK4_HEX = '08b418f80ca040f2f003baeb030f05d3baf1fb0f02d8aaf1b60a09e040f2e803baeb030f04d3baf1ec0f01d8aaf1460a08bc7047'
+CAVE_BLEMED_HEX = '0eb442f20911c2f20001087842f2f501c2f200010a78e82a0cd3ec2a0ad8e82a01d1d82205e0ec2a01d1dd2201e0a2f114020a700ebc7047'
+CAVE_WRITER_HEX = '04b442f20412c2f200021078dd2801d1cd20107004bc7047'
+CAVE_G24KEEP_HEX = 'a220814203d3a620814200d80b4601937047'
+CAVE_MEDIA_HEX = '16b4b0f1e804132c1fd84af68061c0f204010a5daab1012441f60f61c2f200010c7041f67b51c2f200010c70b0f1f00441f6f551c2f20001214401240c70104603e0f02801d3a0f1b60016bc08bc7047'
+
+MEDIA_TBL = 0x4AE80          # 20 B 表（索引 = 标记 − 0xE8 → 原厂内部码）
+GATE_A = 0x20001D7B            # 0x1EB8C 第二门控（0x20001D7B）
+FLAG_BASE = 0x20001DF5       # F1..F4 媒体 flag 起点（0x20001DF5..DF8）
+MEDIA_USAGE_BYTES = b'\x00\x00\x00\x00\x00\x00\x00\x00\x16\x05\x0e\x13\x00\x00\x00\x00\x00\x00\x00\x00'

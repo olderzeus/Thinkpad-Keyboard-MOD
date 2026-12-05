@@ -1,0 +1,257 @@
+ID,default,shifted
+00,No Event,
+01,ErrorRollOver,
+02,POSTFail,
+03,ErrorUndefined,
+04,A a
+05,B b
+06,C c
+07,D d
+08,E e
+09,F f
+0A,G g
+0B,H h
+0C,I i
+0D,J j
+0E,K k
+0F,L l
+10,M m
+11,N n
+12,O o
+13,P p
+14,Q q
+15,R r
+16,S s
+17,T t
+18,U u
+19,V v
+1A,W w
+1B,X x
+1C,Y y
+1D,Z x
+1E,1 !
+1F,2 @
+20,3 #
+21,4 $
+22,5 %
+23,6 ^
+24,7 &
+25,8 *
+26,9 (
+27,0 )
+28,Enter,
+29,Escape,
+2A,Backspace,
+2B,Tab,
+2C,Space,
+2D,- _
+2E,= +
+2F,[ {
+30,] }
+31,\ |
+32,#(nUS),
+33,; :
+34,' """"
+35,` ~
+36,"," <
+37,. >
+38,/ ?
+39,CapsLock,
+3A,F1,
+3B,F2,
+3C,F3,
+3D,F4,
+3E,F5,
+3F,F6,
+40,F7,
+41,F8,
+42,F9,
+43,F10,
+44,F11,
+45,F12,
+46,PrtSc,
+47,ScrLock,
+48,Pause,
+49,Ins,
+4A,Home,
+4B,PgUp,
+4C,Del,
+4D,End,
+4E,PgDown,
+4F,RArrow,
+50,LArrow,
+51,DArrow,
+52,UArrow,
+53,NumLock,
+54,kp /,
+55,kp *,
+56,kp ?,
+57,kp +,
+58,kp Enter,
+59,kp 1,End
+5A,kp 2,Down
+5B,kp 3,PgDn
+5C,kp 4,Left
+5D,kp 5,
+5E,kp 6,Right
+5F,kp 7,Home
+60,kp 8,Up
+61,kp 9,PgUp
+62,kp 0,Insert
+63,kp .,Delete
+64,\(nUS),
+65,App,
+66,Power,
+67,kp =,
+68,F13,
+69,F14,
+6A,F15,
+6B,F16,
+6C,F17,
+6D,F18,
+6E,F19,
+6F,F20,
+70,F21,
+71,F22,
+72,F23,
+73,F24,
+74,Execute,
+75,Help,
+76,Menu,
+77,Select,
+78,Stop,
+79,Again,
+7A,Undo,
+7B,Cut,
+7C,Copy,
+7D,Paste,
+7E,Find,
+7F,Mute,
+80,VolUp,
+81,VolDown,
+82,NULL,
+83,NULL,
+84,NULL,
+85,NULL,
+86,NULL,
+87,I18 1,
+88,I18 2,
+89,I18 3,
+8A,I18 4,
+8B,I18 5,
+8C,I18 6,
+8D,I18 7,
+8E,I18 8,
+8F,I18 9,
+90,Lg 1,
+91,Lg 2,
+92,Lg 3,
+93,Lg 4,
+94,Lg 5,
+95,Lg 6,
+96,Lg 7,
+97,Lg 8,
+98,Lg 9,
+99,Alternate Erase,
+9A,SysReq/Attention,
+9B,Cancel,
+9C,Clear,
+9D,Prior,
+9E,Return,
+9F,Separator,
+A0,Out,
+A1,Oper,
+A2,Clear/Again,
+A3,CrSel/Props,
+A4,ExSel,
+A5,Rev.,
+A6,Rev.,
+A7,Rev.,
+A8,Rev.,
+A9,Rev.,
+AA,Rev.,
+AB,Rev.,
+AC,Rev.,
+AD,Rev.,
+AE,Rev.,
+AF,Rev.,
+B0,kp 00,
+B1,kp 000,
+B2,Th.s Sep.,
+B3,Decimal Separator,
+B4,Currency Unit,
+B5,Currency Sub-unit,
+B6,kp (,
+B7,kp ),
+B8,kp {,
+B9,kp },
+BA,kp Tab,
+BB,kp Backspace,
+BC,kp A,
+BD,kp B,
+BE,kp C,
+BF,kp D,
+C0,kp E,
+C1,kp F,
+C2,kp XOR,
+C3,kp ∧,
+C4,kp %,
+C5,kp <,
+C6,kp >,
+C7,kp &,
+C8,kp &&,
+C9,kp |,
+CA,kp ||,
+CB,kp :,
+CC,kp #,
+CD,kp Space,
+CE,kp @,
+CF,kp !,
+D0,kp Memory Store,
+D1,kp Memory Recall,
+D2,kp Memory Clear,
+D3,kp Memory Add,
+D4,kp Memory Subtract,
+D5,kp Memory Multiply,
+D6,kp Memory Divide,
+D7,kp +/-,
+D8,kp Clear,
+D9,kp Clear Entry,
+DA,kp Binary,
+DB,kp Octal,
+DC,kp Decimal,
+DD,kp Hexadecimal,
+DE,Rev.,
+DF,Rev.,
+E0,LCtrl,
+E1,LShift,
+E2,LAlt,
+E3,LGUI,
+E4,RCtrl,
+E5,RShift,
+E6,RAlt,
+E7,RGUI,
+E8,Rev.,
+E9,Rev.,
+EA,Rev.,
+EB,Rev.,
+EC,Rev.,
+ED,Rev.,
+EE,Rev.,
+EF,Rev.,
+F0,Rev.,
+F1,Rev.,
+F2,Rev.,
+F3,Rev.,
+F4,Rev.,
+F5,Rev.,
+F6,Rev.,
+F7,Rev.,
+F8,Rev.,
+F9,Rev.,
+FA,Rev.,
+FB,Rev.,
+FC,Rev.,
+FD,Rev.,
+FE,Rev.,
+FF,Fn,

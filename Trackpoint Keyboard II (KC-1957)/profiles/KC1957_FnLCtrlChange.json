@@ -1,0 +1,15 @@
+{
+  "schema": "kc1957.profile/1",
+  "name": "未命名方案",
+  "board_ref": "0B47190(SL410K).cfg",
+  "remap": {
+    "layer0": {
+      "0xF0": "0xFF",
+      "0xC4": "0xE0",
+      "0xFF": "0xE0"
+    },
+    "fn_hotkey": {}
+  },
+  "ble_name": "TrackPoint Keyboard II",
+  "macros": {}
+}

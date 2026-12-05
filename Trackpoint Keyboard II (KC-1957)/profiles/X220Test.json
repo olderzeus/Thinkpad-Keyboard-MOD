@@ -1,0 +1,127 @@
+{
+  "schema": "kc1957.profile/1",
+  "name": "门F验证-Q第二层静音",
+  "board_ref": "45N2211(X220).cfg",
+  "ble_name": "Thinkpad WK-8855 (Ble)",
+  "remap": {
+    "layer0": {
+      "0xA5": "0xFF",
+      "0x01": "0xF0",
+      "0x11": "0xF1",
+      "0x21": "0xF2",
+      "0x31": "0xF3",
+      "0x30": "0xF4",
+      "0x40": "0xF5",
+      "0x41": "0xF6",
+      "0x51": "0xF7",
+      "0x61": "0xF8",
+      "0x71": "0xF9",
+      "0x70": "0xFA",
+      "0x50": "0xFB",
+      "0xC0": "0xFD",
+      "0xB0": "0xFE",
+      "0x00": "0xFC"
+    },
+    "fn_hotkey": {
+      "0x26": {
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ],
+        "target": "0x06"
+      },
+      "0x36": {
+        "mods": [
+          "Ctrl",
+          "Shift"
+        ],
+        "target": "0x19"
+      },
+      "0x37": {
+        "mods": [
+          "Ctrl",
+          "Alt"
+        ],
+        "target": "0x04"
+      },
+      "0x47": {
+        "mods": [
+          "Win"
+        ],
+        "target": "0x13"
+      },
+      "0x46": {
+        "mods": [
+          "Ctrl",
+          "Alt",
+          "Shift"
+        ],
+        "target": "0x16"
+      },
+      "0xA2": {
+        "mods": [],
+        "target": "0xF5"
+      },
+      "0xA3": {
+        "mods": [],
+        "target": "0xF4"
+      },
+      "0xA4": {
+        "mods": [
+          "Win"
+        ],
+        "target": "0x0F"
+      },
+      "0xA6": {
+        "mods": [
+          "Win"
+        ],
+        "target": "0x13"
+      },
+      "0xB6": {
+        "mods": [],
+        "target": "0xF4"
+      },
+      "0xB7": {
+        "mods": [],
+        "target": "0xF5"
+      },
+      "0xC5": {
+        "mods": [],
+        "target": "0xFE"
+      },
+      "0xA7": {
+        "mods": [],
+        "target": "0xFD"
+      },
+      "0x97": {
+        "mods": [],
+        "target": "0xFC"
+      },
+      "0xC7": {
+        "mods": [],
+        "target": "0xFB"
+      },
+      "0x00": {
+        "mods": [],
+        "target": "0xFC"
+      },
+      "0xD1": {
+        "mods": [],
+        "target": "0xF6"
+      },
+      "0xD2": {
+        "mods": [],
+        "target": "0xF7"
+      },
+      "0xC6": {
+        "mods": [],
+        "target": "0xF8"
+      },
+      "0x90": {
+        "mods": [],
+        "target": "0xF9"
+      }
+    }
+  }
+}
