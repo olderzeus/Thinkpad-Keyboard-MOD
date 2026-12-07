@@ -41,6 +41,7 @@ from core.paths import (
     profile_path,
 )
 from core import fwmap
+from core import device_ids
 from core.output_log import (
     LogPaths,
     default_log_dir,
@@ -175,7 +176,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ble_name_edit = QtWidgets.QLineEdit(fwmap.DEFAULT_BLE_NAME)
         # 字符数上限兜底；真正的限制按 ANSI 编码后的字节数（见 fit_ble_name）
         self.ble_name_edit.setMaxLength(fwmap.BLE_NAME_MAX_BYTES)
-        self.ble_name_edit.setFixedWidth(210)
+        self.ble_name_edit.setFixedWidth(180)
         self.ble_name_edit.setToolTip(
             f"原厂名称：{fwmap.DEFAULT_BLE_NAME}\n"
             f"MOD 时以 ANSI({fwmap.BLE_NAME_ENCODING}) 编码 + 0x00 写入固件 "
@@ -184,16 +185,97 @@ class MainWindow(QtWidgets.QMainWindow):
             "非 ASCII 字符在部分主机上可能显示异常，建议优先使用 ASCII。")
         self.ble_name_edit.textChanged.connect(self._on_ble_name_changed)
         tb2.addWidget(self.ble_name_edit)
-        self.ble_name_count = QtWidgets.QLabel("")
+        # 名称字节数提示（ANSI 编码后长度，超限标红）
+        self.ble_name_count = QtWidgets.QLabel("0/%d 字节" % fwmap.BLE_NAME_MAX_BYTES)
+        self.ble_name_count.setToolTip(
+            "ANSI 编码后的字节数；超过上限会被拒绝写入固件。")
         tb2.addWidget(self.ble_name_count)
-        hint = QtWidgets.QLabel(
-            f"MOD → 0x{fwmap.BLE_NAME_OFFSET:X}，ANSI + 0x00，"
-            f"≤ {fwmap.BLE_NAME_MAX_BYTES} 字节")
-        hint.setStyleSheet("color:#94a3b8;")
-        tb2.addWidget(hint)
-        for _w in (ble_lbl, self.ble_name_edit, self.ble_name_count, hint):
+
+        bleid_lbl = QtWidgets.QLabel("ID：")
+        tb2.addWidget(bleid_lbl)
+        self.ble_id_edit = QtWidgets.QLineEdit("")
+        self.ble_id_edit.setToolTip("键盘的蓝牙唯一识别码")
+        tb2.addWidget(self.ble_id_edit)
+        tb2.addSeparator()
+
+        g24id_lbl = QtWidgets.QLabel("2.4G配对：")
+        tb2.addWidget(g24id_lbl)
+        self.g24_id_edit = QtWidgets.QLineEdit("")
+        self.g24_id_edit.setToolTip("键盘的2.4G配对编码")
+        tb2.addWidget(self.g24_id_edit)
+
+        for _w in (ble_lbl, bleid_lbl, g24id_lbl, self.ble_name_edit,
+                   self.ble_name_count, self.ble_id_edit, self.g24_id_edit):
             _w.setFont(tf)
         self._update_ble_name_count()
+
+        # ── 设备身份码：仅在「未勾选用户配置」时可改 ──────────────────────
+        # 勾选用户配置 = 刷写时用键盘现场数据覆盖 0x78000..0x7AFFF，
+        # 此时改了也会被覆盖，所以直接禁用并显示占位提示。
+        self.ble_id_edit.setFixedWidth(140)
+        self.g24_id_edit.setFixedWidth(240)
+        self.ble_id_edit.setPlaceholderText("（保持键盘当前值）")
+        self.g24_id_edit.setPlaceholderText("（保持键盘当前值）")
+        self.ble_id_edit.setToolTip(
+            "键盘蓝牙唯一码（6 字节，小端）。\n"
+            "初始值取基线固件 0C04F3FB 记录后的 6 字节；\n"
+            "仅当**未勾选**「用户配置」时生效，会改写用户区所有 0C04F3FB 记录。")
+        self.g24_id_edit.setToolTip(
+            "2.4G 配对 ID（12 字节）。\n"
+            "初始值取基线固件 0C03F3FC 记录后的 12 字节；\n"
+            "仅当**未勾选**「用户配置」时生效，会改写用户区所有 0C03F3FC 记录。")
+        self._id_defaults = (None, None)
+
+    # -- 设备身份码（BLE / 2.4G） -------------------------------------------
+    def _load_ids_from_baseline(self) -> None:
+        """从基线固件读取两个 ID 的初始值并填入编辑框。"""
+        if not hasattr(self, "_baseline_path"):
+            return
+        src = self._current_baseline()
+        if not src:
+            self._id_defaults = (None, None)
+            return
+        try:
+            raw = Path(src).read_bytes()
+        except OSError:
+            self._id_defaults = (None, None)
+            return
+        ble = device_ids.default_ble_id(raw)
+        g24 = device_ids.default_g24_id(raw)
+        self._id_defaults = (ble, g24)
+        if ble is not None:
+            self.ble_id_edit.setText(device_ids.format_hex(ble))
+        if g24 is not None:
+            self.g24_id_edit.setText(device_ids.format_hex(g24))
+
+    def _on_user_config_toggled(self, checked: bool) -> None:
+        """勾选「用户配置」时禁用 ID 编辑（现场值会覆盖，改了也不生效）。"""
+        editable = not checked
+        for w in (self.ble_id_edit, self.g24_id_edit):
+            w.setReadOnly(not editable)
+            w.setEnabled(editable)
+        if not checked:
+            self._load_ids_from_baseline()
+
+    def _apply_edited_ids(self, image: bytes) -> bytes:
+        """按编辑框内容改写镜像用户区的身份码（未勾选用户配置时调用）。"""
+        ble, g24 = self._id_defaults
+        ble_text = self.ble_id_edit.text().strip()
+        g24_text = self.g24_id_edit.text().strip()
+        try:
+            ble_val = device_ids.parse_hex(ble_text, device_ids.BLE_ID_LEN, "蓝牙 ID")
+            g24_val = device_ids.parse_hex(g24_text, device_ids.G24_ID_LEN, "2.4G 配对 ID")
+        except device_ids.DeviceIdError as exc:
+            raise device_ids.DeviceIdError(str(exc)) from exc
+        buf = bytearray(image)
+        n_ble = device_ids.apply_ble_id(buf, ble_val)
+        n_g24 = device_ids.apply_g24_id(buf, g24_val)
+        if n_ble == 0:
+            raise device_ids.DeviceIdError(
+                "镜像用户区里找不到 0C04F3FB 记录，无法写入蓝牙 ID")
+        self.flash_status.setToolTip(
+            f"ID 已写入：蓝牙 {n_ble} 条 / 2.4G {n_g24} 条")
+        return bytes(buf)
 
     # -- 刷写（J-Link，主界面内联，无独立窗口） ------------------------------
     def _build_flash_bar(self) -> None:
@@ -210,12 +292,12 @@ class MainWindow(QtWidgets.QMainWindow):
         tf = self.font()
         tf.setPointSize(max(8, tf.pointSize() + 1))
 
-        lbl = QtWidgets.QLabel("基线固件：")
+        lbl = QtWidgets.QLabel("基线：")
         tb.addWidget(lbl)
 
         # 基线文件名直接显示在按钮上（与原显示标签合并），点按钮即可重新选择。
         self.btn_baseline_pick = QtWidgets.QPushButton("（未选基线固件）")
-        self.btn_baseline_pick.setMinimumWidth(260)
+        self.btn_baseline_pick.setMinimumWidth(200)
         self.btn_baseline_pick.setToolTip(
             "点此选择原厂（未打补丁）512 KiB 固件作为补丁基线；默认取 Dev/WK8855_88.bin")
         self.btn_baseline_pick.clicked.connect(self._pick_baseline)
@@ -233,13 +315,14 @@ class MainWindow(QtWidgets.QMainWindow):
         tb.addWidget(self.flash_speed)
         tb.addSeparator()
 
-        self.chk_user_config = QtWidgets.QCheckBox("用户配置")
+        self.chk_user_config = QtWidgets.QCheckBox("保持键盘设置")
         self.chk_user_config.setChecked(True)   # 默认选中：刷入前混合键盘现场配置
         self.chk_user_config.setToolTip(
             "选中（默认）：刷入前先读出键盘当前固件，把设备独有区 0x78000..0x7AFFF "
             "混合进镜像再写入（保留本机配置 / 配对）。\n"
             "不选中：不读键盘、不备份、不混合，直接把镜像整片写入。\n"
             "两种情况都做写后 J-Link 校验 + 读回逐字节比对。")
+        self.chk_user_config.toggled.connect(self._on_user_config_toggled)
         tb.addWidget(self.chk_user_config)
 
         self.btn_save_patch = QtWidgets.QPushButton("另存")
@@ -274,6 +357,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self._flash_worker: Optional[flash_ops.FlashWorker] = None
         self._baseline_path: Optional[str] = self._default_baseline()
         self._refresh_flash_bar()
+        self._load_ids_from_baseline()
+        self._on_user_config_toggled(self.chk_user_config.isChecked())
 
     @staticmethod
     def _default_baseline() -> Optional[str]:
@@ -317,6 +402,7 @@ class MainWindow(QtWidgets.QMainWindow):
         if p:
             self._baseline_path = p
             self._refresh_flash_bar()
+            self._load_ids_from_baseline()
 
     def _flash_set_busy(self, on: bool, op: str = "") -> None:
         for b in (self.btn_save_patch, self.btn_flash, self.btn_flash_image,
@@ -392,6 +478,21 @@ class MainWindow(QtWidgets.QMainWindow):
             box.setText(text)
             box.exec()
             return None
+        # 未勾选「用户配置」= 整片覆盖，此时身份码按界面改写；
+        # 勾选时保留键盘现场值，不做改写。
+        if not self.chk_user_config.isChecked():
+            try:
+                new_image = self._apply_edited_ids(result.image)
+                # 镜像已变：同步 sha256 / 差分，避免日志与确认框显示旧值
+                import hashlib as _hashlib
+                result.image = new_image
+                result.sha256 = _hashlib.sha256(new_image).hexdigest()
+                result.diff_count = sum(
+                    1 for a, b in zip(fw, new_image) if a != b)
+            except device_ids.DeviceIdError as exc:
+                QtWidgets.QMessageBox.critical(
+                    self, "设备身份码无效", f"{exc}\n\n请检查「ID」与「2.4G配对」输入。")
+                return None
         return result
 
     @staticmethod

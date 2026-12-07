@@ -351,14 +351,25 @@ class KeyCap(QtWidgets.QFrame):
         fv.setContentsMargins(2, 1, 2, 1)
         fv.setSpacing(0)
 
-        # 禁用态（2026-12-05 用户口径）：
-        #   原厂保留键（F1–F12 / Esc / Del）：行3「原厂」，行4 显示功能名；
-        #   其余禁用的键（Fn / Alt / Win / Ctrl / Shift 等）：行3「不支持」，
-        #   行4「自定义」。
+        # 禁用态文案（2026-12-07 用户口径）：
+        #   GPIO Fn：行3「GPIO」/ 行4「物理开关」
+        #   矩阵 Fn：行3「可自定义」/ 行4「矩阵配置」
+        #   原厂保留键（F1–F12 / Esc / Del）：行3「原厂」/ 行4 功能名
+        #   其余（Alt/Win/Ctrl/Shift 等）：行3「不支持」/ 行4「第二层」
         native = (info.get("fn_native_name") or "") if self._fn_disabled else ""
         factory_key = bool(native) and native != "不支持"
+        _cell = info.get("cell")
+        _is_fn = bool(getattr(_cell, "is_fn", False))
+        _is_gpio = bool(getattr(_cell, "is_gpio", False))
+        gpio_fn = _is_fn and _is_gpio
+        matrix_fn = _is_fn and not _is_gpio
         if self._fn_disabled:
-            fn_text = "原厂" if factory_key else "不支持"
+            if gpio_fn:
+                fn_text = "GPIO"
+            elif matrix_fn:
+                fn_text = "可自定义"
+            else:
+                fn_text = "原厂" if factory_key else "不支持"
         else:
             fn_text = info["fn_target_name"] if fn_present else ""
         fn_label = QtWidgets.QLabel(fn_text)
@@ -369,8 +380,16 @@ class KeyCap(QtWidgets.QFrame):
         self._fn_label = fn_label
 
         if self._fn_disabled:
-            # 禁用态：行4 显示功能名（原厂键）或「自定义」，不画 w/c/a/^。
-            fourth = native if factory_key else "自定义"
+            # 禁用态行4：GPIO/矩阵 Fn 各有专属文案，原厂键显示功能名，
+            # 其余（修饰键等）显示「第二层」；不画 w/c/a/^。
+            if gpio_fn:
+                fourth = "物理开关"
+            elif matrix_fn:
+                fourth = "矩阵配置"
+            elif factory_key:
+                fourth = native
+            else:
+                fourth = "第二层"
             unsupported = QtWidgets.QLabel(fourth)
             unsupported.setAlignment(QtCore.Qt.AlignCenter)
             _fit_label(unsupported, fourth, self._cap_px, 8.0, min_pt=5.5,
